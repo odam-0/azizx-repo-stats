@@ -1,0 +1,23 @@
+name: snapshot
+on:
+  schedule:
+    # 23:25 and 23:40 in Tashkent
+    - cron: "25 18 * * *"
+    - cron: "40 18 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: snapshot
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Asia/Tashkent
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "Aziz"
+          git config user.email "273415120+odam-0@users.noreply.github.com"
+          python3 snapshot.py --goal 8 --evening
