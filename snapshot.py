@@ -54,9 +54,10 @@ def calendar_count(day):
 def commits_count(day, repos, tok):
     """Today's commits counted directly: the calendar can be some minutes behind."""
     start = dt.datetime.combine(day, dt.time(), TZ).astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    n = 0
+    # this repository is counted from git itself, the API needs a while to notice a push
+    n = len(run("git", "log", f"--since={start}", "--format=%h").split())
     for r in repos:
-        if not r["fork"] and r["pushed_at"] >= start:
+        if not r["fork"] and r["pushed_at"] >= start and r["full_name"] != f"{OWNER}/{os.path.basename(run('git', 'remote', 'get-url', 'origin')).removesuffix('.git')}":
             n += len(api(f"repos/{r['full_name']}/commits?author={OWNER}&since={start}&per_page=100", tok))
     return n
 
