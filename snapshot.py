@@ -64,7 +64,10 @@ def commits_count(day, repos, tok):
 
 def add_row(repo, detail, day):
     path = os.path.join(HERE, "data", repo["name"] + ".csv")
-    rows = list(csv.DictReader(open(path, encoding="utf-8", newline=""))) if os.path.exists(path) else []
+    rows = []
+    if os.path.exists(path):
+        with open(path, encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
     if any(r["date"] == str(day) for r in rows):
         return None
     rows.append(dict(zip(FIELDS, [day, detail["stargazers_count"], detail["forks_count"], detail["subscribers_count"],
